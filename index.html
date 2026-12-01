@@ -615,7 +615,7 @@ const DOMEINEN=[
    'Begrippen: uur, halfuur, kwartier, minuut, seconde, eergisteren, overmorgen, schrikkeljaar','Aantal dagen van de maanden']],
   ['met8','Snelheid',['Uitdrukken in meter per seconde (m/sec)','Schatten']],
   ['met9','Hoeken',['Sorteren: scherp, stomp, recht','Hoek meten']],
-  ['met10','Geld',['Totaalprijs berekenen tot op 1 cent','Correct betalen en teruggeven','Waarde van de biljetten en munten kennen']],
+  ['met10','Geld',['Totaalprijs berekenen tot op 1 cent','Correct betalen en teruggeven','Waarde van de biljetten en munten kennen','Winst en verlies berekenen']],
   ['met11','Temperatuur',['Tot op 1 °C correct aflezen','°C gebruiken','0 °C = vriespunt','100 °C = kookpunt']]
  ]},
  {id:'str',naam:'Strategieën',ll:[
@@ -1855,6 +1855,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const fmtDay=t=>new Date(t).toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'});
 const fmtMoment=t=>{const d=new Date(t);return d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+', '+pad(d.getHours())+':'+pad(d.getMinutes());};
 const FLUO='background-color:#ffff00';
+/* Woorden in het overzicht voor Scoodle (op vraag van Niene). Alleen bij rood en oranje komen redenen en notities erbij. */
+const RAPW={1:'nog niet beheerst',2:'extra instructie nodig',3:'goed',4:'heel goed'};
+const rapW=n=>RAPW[n]||NIV[n].label.toLowerCase();
 function rapDoc(k,from,to){
   const items=rapItems(k.id,from,to);
   const per=from?'Nieuw sinds '+fmtDay(from):'Alle gegevens tot '+fmtDay(to);
@@ -1866,13 +1869,14 @@ function rapDoc(k,from,to){
   items.forEach(it=>{
     if(it.g.ll!==ll){flush();ll=it.g.ll;lines=[];tl=[];}
     const e=it.last,v=NIV[e.n];
-    const was=it.prev&&it.prev.n!==e.n?NIV[it.prev.n].naam.toLowerCase()+' → ':'';
-    let lvl='<b>'+esc(v.naam)+'</b> ('+esc(v.label.toLowerCase())+')';
-    if(e.n<=2)lvl='<span style="'+FLUO+'">'+lvl+'</span>';
-    const rs=rLabels(e);
-    const extra=(rs.length?'. Reden: '+rs.join(', ').toLowerCase():'')+(e.t?'. Notitie: '+e.t.replace(/\s+/g,' ').trim():'');
+    const was=it.prev&&it.prev.n!==e.n?rapW(it.prev.n)+' → ':'';
+    const laag=e.n<=2;
+    let lvl='<b>'+esc(rapW(e.n))+'</b>';
+    if(laag)lvl='<span style="'+FLUO+'">'+lvl+'</span>';
+    const rs=laag?rLabels(e):[];
+    const extra=laag?(rs.length?'. Reden: '+rs.join(', ').toLowerCase():'')+(e.t?'. Notitie: '+e.t.replace(/\s+/g,' ').trim():''):'';
     lines.push(esc(it.g.tekst)+': '+esc(was)+lvl+esc(extra));
-    tl.push(it.g.tekst+': '+was+v.naam+' ('+v.label.toLowerCase()+')'+extra);
+    tl.push(it.g.tekst+': '+was+rapW(e.n)+extra);
   });
   flush();
   return {n:items.length,html:H.join(''),txt:T.join('\n').trim()};
@@ -2025,7 +2029,7 @@ function needsBackup(){if(SY.state==='ok')return false;return !S.lastBackup||day
    APP_VERSION moet bij elke aanpassing veranderen. De app kijkt geregeld of op GitHub een andere versie staat.
    Dan verschijnt een melding; komt de gebruiker terug naar de app en is er niets half ingevuld, dan werkt ze zichzelf bij.
    Bijwerken is veilig: alles staat al op het toestel, en wat nog naar Drive moest, gaat na het herladen mee. */
-const APP_VERSION='2026-11-25.1';
+const APP_VERSION='2026-12-01.1';
 let newVersion=null;
 async function checkUpdate(){
   if(!WEB||newVersion||navigator.onLine===false)return;
