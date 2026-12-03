@@ -686,11 +686,68 @@ const DOM_TAAL=[
    [3,'Voorspellen a.d.h.v. een prent of een inleiding']]]
  ]}
 ];
-/* Vakken. Elk vak heeft eigen leerlijn-id's (get…, spe…, tal…), zodat opgeslagen gegevens nooit door elkaar lopen. */
+/* ---------- Leerplandata Frans ---------- */
+const DOM_FRA=[
+ {id:'fra',naam:'Frans',ll:[
+  ['fra1','Vocabulaire',[
+   [0,'Mission 1: mezelf voorstellen'],
+   [1,'Mission 2: de klas'],
+   [2,'Mission 3: dagen van de week en mijn hobby\'s'],
+   [3,'Mission 4: kledij en kleuren'],
+   [4,'Mission 5: mensen en bijvoeglijke naamwoorden'],
+   [5,'Mission 6: de weg vragen'],
+   [6,'Mission 7: mijn adres, maanden van het jaar en getallen < 100'],
+   [7,'Mission 8: voeding en getallen > 100'],
+   [8,'Mission 9: mijn familie'],
+   [9,'Mission 10: tijdsaanduidingen'],
+   [10,'Mission 11: naar de winkel'],
+   [11,'Mission 12: op reis']]],
+  ['fra2','Grammaire',[
+   [0,'Persoonlijke voornaamwoorden (je, tu, il, …)'],
+   [1,'Bezittelijke voornaamwoorden (mon, ton, son)'],
+   [2,'Aanwijzend voornaamwoord (ce, cette, ces)'],
+   [3,'Onregelmatige werkwoorden: être','Onregelmatige werkwoorden','être'],
+   [4,'Onregelmatige werkwoorden: avoir','Onregelmatige werkwoorden','avoir'],
+   [5,'Onregelmatige werkwoorden: aller','Onregelmatige werkwoorden','aller'],
+   [6,'Onregelmatige werkwoorden: boire','Onregelmatige werkwoorden','boire'],
+   [7,'Onregelmatige werkwoorden: prendre','Onregelmatige werkwoorden','prendre'],
+   [8,'Onregelmatige werkwoorden: venir','Onregelmatige werkwoorden','venir'],
+   [9,'Onregelmatige werkwoorden: écrire','Onregelmatige werkwoorden','écrire'],
+   [10,'Onregelmatige werkwoorden: lire','Onregelmatige werkwoorden','lire'],
+   [11,'Onregelmatige werkwoorden: acheter','Onregelmatige werkwoorden','acheter'],
+   [12,'Onregelmatige werkwoorden: payer','Onregelmatige werkwoorden','payer'],
+   [13,'Onregelmatige werkwoorden: vouloir','Onregelmatige werkwoorden','vouloir'],
+   [14,'Werkwoorden op -er'],
+   [15,'Werkwoordsvormen: l\'impératif','Werkwoordsvormen','l\'impératif'],
+   [16,'Werkwoordsvormen: le futur proche','Werkwoordsvormen','le futur proche'],
+   [17,'Lidwoorden: bepaalde','Lidwoorden','Bepaalde'],
+   [18,'Lidwoorden: onbepaalde','Lidwoorden','Onbepaalde'],
+   [19,'Lidwoorden: bij ontkenning','Lidwoorden','Bij ontkenning'],
+   [20,'Lidwoorden: deelaanduidend lidwoord (du, de la, de l\', des)','Lidwoorden','Deelaanduidend lidwoord: du, de la, de l\', des'],
+   [21,'Lidwoorden: lidwoord bij hoeveelheden','Lidwoorden','Lidwoord bij hoeveelheden'],
+   [22,'Plaats van het bijvoeglijk naamwoord','Plaats van het bijvoeglijk naamwoord','Algemeen'],
+   [23,'Plaats van het bijvoeglijk naamwoord: uitzonderingen','Plaats van het bijvoeglijk naamwoord','Uitzonderingen'],
+   [24,'Meervoud'],
+   [25,'Alfabet'],
+   [26,'Ontkenning (ne…pas)','Ontkenning (ne…pas)','Algemeen'],
+   [27,'Ontkenning (ne…pas) bij futur proche','Ontkenning (ne…pas)','Bij futur proche'],
+   [28,'En of à bij vervoermiddelen'],
+   [29,'Et, avec, chez, pour + persoonlijk voornaamwoord'],
+   [30,'C\'est / Ce sont / Il y a / Voici'],
+   [31,'Au, à la, à l\', aux','Au, à la, à l\', aux','Algemeen'],
+   [32,'Au, à la, à l\', aux: gebruik bij steden, regio\'s en landen','Au, à la, à l\', aux','Gebruik bij steden, regio\'s en landen'],
+   [33,'De vraagzin'],
+   [34,'Vraagwoord quel(le)']]],
+  ['fra3','Mondelinge interactie en spreken',[
+   [0,'Uitspraak']]]
+ ]}
+];
+/* Vakken. Elk vak heeft eigen leerlijn-id's (get…, spe…, tal…, fra…), zodat opgeslagen gegevens nooit door elkaar lopen. */
 const VAKKEN=[
  {id:'wis',naam:'Wiskunde',dom:DOMEINEN},
  {id:'spe',naam:'Spelling',dom:DOM_SPE},
- {id:'taal',naam:'Taal',dom:DOM_TAAL}];
+ {id:'taal',naam:'Taal',dom:DOM_TAAL},
+ {id:'fra',naam:'Frans',dom:DOM_FRA}];
 const VBY={};VAKKEN.forEach(v=>{VBY[v.id]=v;v.dom.forEach(d=>{d.vak=v;});});
 const LL=[];const LLBY={};const GOALS=[];const GBY={};
 VAKKEN.forEach(v=>v.dom.forEach(d=>d.ll.forEach(([id,naam,doelen])=>{
@@ -2029,7 +2086,7 @@ function needsBackup(){if(SY.state==='ok')return false;return !S.lastBackup||day
    APP_VERSION moet bij elke aanpassing veranderen. De app kijkt geregeld of op GitHub een andere versie staat.
    Dan verschijnt een melding; komt de gebruiker terug naar de app en is er niets half ingevuld, dan werkt ze zichzelf bij.
    Bijwerken is veilig: alles staat al op het toestel, en wat nog naar Drive moest, gaat na het herladen mee. */
-const APP_VERSION='2026-12-01.1';
+const APP_VERSION='2026-12-03.1';
 let newVersion=null;
 async function checkUpdate(){
   if(!WEB||newVersion||navigator.onLine===false)return;
