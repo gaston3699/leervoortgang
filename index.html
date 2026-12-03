@@ -747,7 +747,7 @@ const VAKKEN=[
  {id:'wis',naam:'Wiskunde',dom:DOMEINEN},
  {id:'spe',naam:'Spelling',dom:DOM_SPE},
  {id:'taal',naam:'Taal',dom:DOM_TAAL},
- {id:'fra',naam:'Frans',dom:DOM_FRA}];
+ {id:'fra',naam:'Frans',dom:DOM_FRA,klas:'5a'}];  /* klas: dit vak toont altijd en enkel die klas (op naam) */
 const VBY={};VAKKEN.forEach(v=>{VBY[v.id]=v;v.dom.forEach(d=>{d.vak=v;});});
 const LL=[];const LLBY={};const GOALS=[];const GBY={};
 VAKKEN.forEach(v=>v.dom.forEach(d=>d.ll.forEach(([id,naam,doelen])=>{
@@ -1265,8 +1265,13 @@ let S=load()||fresh();
 if(loadedFrom1)persist();
 
 /* De leerlingen van de geselecteerde klas */
-const kl=()=>S.klassen.find(c=>c.id===S.actief)||S.klassen[0];
-const sorted=()=>S.kinderen.filter(k=>k.klas===kl().id).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
+/* Een vak kan aan één klas vastzitten (Frans = klas 5a): dan toont de app enkel die klas, wat er ook geselecteerd is.
+   vakKlas(): undefined = vak zonder vaste klas, null = die klas bestaat (nog) niet. */
+const knorm=s=>String(s).toLowerCase().replace(/\s+/g,'');
+const vakKlas=()=>{let v;try{v=vak();}catch(e){return undefined;}
+  if(!v.klas)return undefined;return S.klassen.find(c=>knorm(c.naam)===knorm(v.klas))||null;};
+const kl=()=>vakKlas()||S.klassen.find(c=>c.id===S.actief)||S.klassen[0];
+const sorted=()=>vakKlas()===null?[]:S.kinderen.filter(k=>k.klas===kl().id).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));
 const byId=id=>S.kinderen.find(k=>k.id===id);
 const entries=(kid,gk)=>{const s=S.scores[kid];return (s&&s[gk])||[];};
 const cur=(kid,gk)=>{const e=entries(kid,gk);return e.length?e[e.length-1]:null;};
@@ -1377,6 +1382,9 @@ function chooseVak(id){
   const d=vakDoms();ui.dom=d.length?d[0].id:null;
   const gs=vakGoals();ui.goal=gs.length?gs[0].key:null;
   ui.mll='all';ui.panel=null;ui.rsnOpen=null;
+  /* Een ander vak kan een andere klas tonen (Frans = 5a): kies dan een leerling uit die klas. */
+  const s=sorted();if(!s.some(x=>x.id===ui.kind))ui.kind=s.length?s[0].id:null;
+  ui.renaming=false;ui.confirmDel=false;
   render();
 }
 function vakLeeg(){
@@ -1458,7 +1466,15 @@ function emptyState(){
       h('li',{text:'Ga naar Klasoverzicht om te zien wie extra ondersteuning nodig heeft bij een doel.'})),
     S.kinderen.length?null:h('button',{type:'button',class:'btn',onClick:()=>{makeDemo();persist();ui.kind=sorted()[0].id;render();}},'Voorbeeldklas laden'));
 }
+function klasOntbreekt(){
+  const n=vak().klas;
+  return h('div',{class:'card0 empty'},logo(),
+    h('h2',{text:vak().naam+' is voor klas '+n}),
+    h('p',{text:'Er is nog geen klas met de naam '+n+'. Maak ze hier aan, of geef je bestaande klas die naam bij Instellingen.'}),
+    h('button',{type:'button',class:'btn primary',onClick:()=>{const prev=S.actief;if(addKlas(n)){S.actief=prev;persist();const s=sorted();ui.kind=s.length?s[0].id:null;ui.view='kind';render();toast('Klas '+n+' aangemaakt');}}},'Klas '+n+' maken'));
+}
 function viewKind(){
+  if(vakKlas()===null)return klasOntbreekt();
   if(!sorted().length)return emptyState();
   if(!sorted().some(x=>x.id===ui.kind))ui.kind=sorted()[0].id;
   const k=byId(ui.kind);
@@ -1607,6 +1623,7 @@ function goalRow(k,g,label){
 
 /* ---------- Weergave: klasoverzicht ---------- */
 function viewKlas(){
+  if(vakKlas()===null)return klasOntbreekt();
   if(!sorted().length)return emptyState();
   if(!vakDoms().length)return vakLeeg();
   const root=h('div',{class:'stack'});
@@ -2086,7 +2103,7 @@ function needsBackup(){if(SY.state==='ok')return false;return !S.lastBackup||day
    APP_VERSION moet bij elke aanpassing veranderen. De app kijkt geregeld of op GitHub een andere versie staat.
    Dan verschijnt een melding; komt de gebruiker terug naar de app en is er niets half ingevuld, dan werkt ze zichzelf bij.
    Bijwerken is veilig: alles staat al op het toestel, en wat nog naar Drive moest, gaat na het herladen mee. */
-const APP_VERSION='2026-12-03.1';
+const APP_VERSION='2026-12-03.2';
 let newVersion=null;
 async function checkUpdate(){
   if(!WEB||newVersion||navigator.onLine===false)return;
@@ -2137,7 +2154,16 @@ function renderBanner(){
 }
 function renderKlasPick(){
   const sel=$('#klasSel');sel.replaceChildren();
-  S.klassen.forEach(c=>sel.append(h('option',{value:c.id,selected:c.id===S.actief},c.naam)));
+  const vast=vak().klas,vk=vakKlas();
+  if(vast){
+    /* Vak met een vaste klas: de klaskeuze staat vast. */
+    sel.append(h('option',{value:vk?vk.id:'',selected:true},vk?vk.naam:vast));
+    sel.disabled=true;sel.title=vak().naam+' is altijd klas '+vast;
+  }else{
+    S.klassen.forEach(c=>sel.append(h('option',{value:c.id,selected:c.id===S.actief},c.naam)));
+    sel.disabled=false;sel.title='';
+  }
+  $('#klasNew').style.display=vast?'none':'';
   const bar=$('#klasbar');bar.replaceChildren();
   if(ui.newKlas){
     bar.append(h('form',{class:'banner info klasform',autocomplete:'off',onSubmit:ev=>{
@@ -2187,9 +2213,10 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ui.
 $('#addForm').addEventListener('submit',ev=>{
   ev.preventDefault();
   const inp=$('#nieuwNaam');const v=inp.value.trim().slice(0,40);if(!v)return;
+  if(vakKlas()===null){toast('Maak eerst klas '+vak().klas+' aan.');return;}
   if(sorted().some(k=>k.naam.toLowerCase()===v.toLowerCase())){toast('Er is al een leerling met deze naam in deze klas. Voeg een letter toe, bijvoorbeeld '+v+' M.');return;}
   if(kl().demo){leaveDemo();toast('Voorbeeldklas gewist');}
-  const k={id:uid(),naam:v,klas:S.actief};S.kinderen.push(k);S.scores[k.id]={};persist();
+  const k={id:uid(),naam:v,klas:kl().id};S.kinderen.push(k);S.scores[k.id]={};persist();
   ui.kind=k.id;ui.renaming=false;ui.confirmDel=false;ui.view='kind';inp.value='';render();inp.focus();
 });
 $('#klasSel').addEventListener('change',ev=>{switchKlas(ev.target.value);render();});
