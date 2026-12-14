@@ -646,6 +646,7 @@ const DOM_SPE=[
    [5,'Onderscheid maken tussen tegenwoordige tijd en verleden tijd'],
    [0,'Werkwoorden in de tegenwoordige tijd juist spellen'],
    [1,'Sterke werkwoorden in de verleden tijd juist spellen'],
+   [6,"Zwakke werkwoorden in de verleden tijd juist spellen ('t ex-kofschip)"],
    [2,'Zinnen en teksten schrijven met een goede zinsbouw, hoofdletters en leestekens']]],
   ['spe3','Zinsontleding',[
    [0,'Onderwerp'],
@@ -2115,7 +2116,7 @@ function needsBackup(){if(SY.state==='ok')return false;return !S.lastBackup||day
    APP_VERSION moet bij elke aanpassing veranderen. De app kijkt geregeld of op GitHub een andere versie staat.
    Dan verschijnt een melding; komt de gebruiker terug naar de app en is er niets half ingevuld, dan werkt ze zichzelf bij.
    Bijwerken is veilig: alles staat al op het toestel, en wat nog naar Drive moest, gaat na het herladen mee. */
-const APP_VERSION='2026-12-03.3';
+const APP_VERSION='2026-12-14.1';
 let newVersion=null;
 async function checkUpdate(){
   if(!WEB||newVersion||navigator.onLine===false)return;
